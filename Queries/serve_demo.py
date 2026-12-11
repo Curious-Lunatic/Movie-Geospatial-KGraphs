@@ -63,7 +63,7 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error('Choose a port between 1 and 65535.')
     directory = ROOT / 'Dataset' / 'integrated'
-    for name in ['graph_explorer.html', 'india_regions.geojson', 'region_membership.json']:
+    for name in ['graph_explorer.html', 'india_regions.geojson', 'world_countries.geojson', 'region_membership.json']:
         if not (directory / name).is_file():
             parser.error('Build the data and explorer first: python Queries/build_integrated_graph.py, then python Queries/build_graph_explorer.py')
     handler = partial(DemoHandler, directory=str(directory))

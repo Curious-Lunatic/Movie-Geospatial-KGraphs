@@ -14,7 +14,8 @@ FILES=['graph.ttl','graph_explorer.html','films.csv','film_crosswalk.csv','film_
        'claims.csv','location_review.csv','issues.csv','summary.json','romance_places.csv',
        'heritage_genres.csv','graph_verification.json','place_quality.json','song_locations.csv',
        'song_location_review.csv','song_location_query.json','spatial_locations.geojson',
-       'india_regions.geojson','region_membership.json','boundary_sources.json']
+       'india_regions.geojson','world_countries.geojson','world_countries_shapefile.zip',
+       'region_membership.json','boundary_sources.json']
 
 
 def main():

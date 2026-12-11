@@ -33,11 +33,12 @@ def prepare():
     html = html.replace('Download RDF knowledge graph</a>', 'Download RDF knowledge graph (.gz)</a>')
     html = html.replace('Relationship evidence</a>', 'Relationship evidence (.csv.gz)</a>')
     (OUTPUT / 'index.html').write_text(html, encoding='utf-8')
-    for name in ('romance_places.csv', 'heritage_genres.csv', 'summary.json', 'spatial_locations.geojson', 'india_regions.geojson', 'region_membership.json', 'boundary_sources.json'):
+    for name in ('romance_places.csv', 'heritage_genres.csv', 'summary.json', 'spatial_locations.geojson', 'india_regions.geojson', 'world_countries.geojson', 'world_countries_shapefile.zip', 'region_membership.json', 'boundary_sources.json'):
         shutil.copyfile(SOURCE / name, OUTPUT / name)
-    # The region layer is fetched only when the Regions tool is opened.
-    boundary = OUTPUT / 'india_regions.geojson'
-    boundary.write_bytes(gzip.compress(boundary.read_bytes(), mtime=0))
+    # Boundary layers are fetched only when the Regions tool is opened.
+    for name in ('india_regions.geojson', 'world_countries.geojson'):
+        boundary = OUTPUT / name
+        boundary.write_bytes(gzip.compress(boundary.read_bytes(), mtime=0))
     api = OUTPUT / 'api'
     api.mkdir(exist_ok=True)
     for filename in ('places.js', 'cities.json', 'chat.py'):
@@ -57,6 +58,12 @@ def prepare():
             ],
         }, {
             'source': '/india_regions.geojson',
+            'headers': [
+                {'key': 'Content-Encoding', 'value': 'gzip'},
+                {'key': 'Content-Type', 'value': 'application/geo+json; charset=utf-8'},
+            ],
+        }, {
+            'source': '/world_countries.geojson',
             'headers': [
                 {'key': 'Content-Encoding', 'value': 'gzip'},
                 {'key': 'Content-Type', 'value': 'application/geo+json; charset=utf-8'},

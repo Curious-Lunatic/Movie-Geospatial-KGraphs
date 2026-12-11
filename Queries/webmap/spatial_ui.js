@@ -35,7 +35,7 @@ function initSpatialExplorer({data,openFilm}){
  }
  function initializeMap(){
   if(map)return;
-  map=L.map('cinemaMap',{preferCanvas:true,scrollWheelZoom:false}).setView([22.5,79],5);
+  map=L.map('cinemaMap',{preferCanvas:true,scrollWheelZoom:true,zoomSnap:.25,wheelPxPerZoomLevel:80}).setView([22.5,79],5);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>{$('mapStatus').textContent='Background tiles unavailable. Stored locations and spatial searches still work.';}).addTo(map);
   contextLayer=L.featureGroup().addTo(map);analysisLayer=L.featureGroup().addTo(map);drawingLayer=L.featureGroup().addTo(map);referenceLayer=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);pointLayer=L.layerGroup().addTo(map);filmMapLayer=L.layerGroup().addTo(map);
   map.on('moveend',()=>{cancelAnimationFrame(referenceFrame);referenceFrame=requestAnimationFrame(drawReferences);});
@@ -47,13 +47,15 @@ function initSpatialExplorer({data,openFilm}){
    choose(p,'Selected map point');if(mode==='nearby')run(false);
   });
   map.getContainer().addEventListener('keydown',e=>{if(e.key==='Escape'&&drawing){drawing=false;map.getContainer().classList.remove('drawing-map');$('drawStatus').textContent='Drawing paused. Finish your area or start again.';}});
-  drawMarkers(engine.visiblePlaces(controls()));document.querySelectorAll('[data-film-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filmView===filmMapView)));if(filmMapView==='india')map.fitBounds([[6,68],[38,98]],{padding:[18,18]});else map.setView([20,0],2);$('mapStatus').textContent='Choose a place or click the map to begin.';
+  drawMarkers(engine.visiblePlaces(controls()));document.querySelectorAll('[data-film-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filmView===filmMapView)));fitDefaultMapView();$('mapStatus').textContent='Choose a place or click the map to begin.';
  }
+ function fitDefaultMapView(){if(!map)return;if(filmMapView==='india')map.fitBounds([[6,68],[38,98]],{padding:[18,18]});else map.setView([20,0],2);}
  function renderSelectedFilmLocations(){
   if(!map||!filmMapLayer)return;filmMapLayer.clearLayers();markers.clearLayers();analysisLayer.clearLayers();contextLayer.clearLayers();referenceLayer.clearLayers();
   const title=$('filmMapTitle'),summary=$('filmMapSummary'),groups=new Map();
   document.querySelectorAll('[data-film-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filmView===filmMapView)));
-  if(selectedFilm==null){title.textContent='Choose a movie in the graph';summary.textContent='Its recorded locations will appear here.';return;}
+  if(selectedFilm==null){title.textContent='Choose a movie in the graph';summary.textContent='Its recorded locations will appear here.';$('clearFilmSelection').hidden=true;drawMarkers(engine.visiblePlaces(controls()));fitDefaultMapView();$('mapStatus').textContent=filmMapView==='india'?'India extent · choose a movie or place to explore.':'World extent · choose a movie or place to explore.';return;}
+  $('clearFilmSelection').hidden=false;
   title.textContent=nodes[selectedFilm][1]+(nodes[selectedFilm][3]?' · '+nodes[selectedFilm][3]:'');
   let unmapped=0;
   edges.forEach((edge,index)=>{
@@ -83,7 +85,7 @@ function initSpatialExplorer({data,openFilm}){
   $('mapStatus').textContent=visible.length?(filmMapView==='india'?'India extent · select World to zoom out to all recorded locations.':'World extent · all geocoded filming and story references.'):'No geocoded locations are recorded for this film.';
  }
  function showFilmLocations(filmIndex){initializeMap();selectedFilm=filmIndex;renderSelectedFilmLocations();}
- function setMapExtent(view){filmMapView=view;try{localStorage.setItem('places-stories-map-extent',view)}catch{}document.querySelectorAll('[data-film-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filmView===filmMapView)));initializeMap();if(selectedFilm!=null){renderSelectedFilmLocations();return;}if(filmMapView==='india'){map.fitBounds([[6,68],[38,98]],{padding:[18,18]});$('mapStatus').textContent='India extent · choose World to zoom out.';}else{map.setView([20,0],2);$('mapStatus').textContent='World extent · choose India to focus on India.';}}
+ function setMapExtent(view){filmMapView=view;try{localStorage.setItem('places-stories-map-extent',view)}catch{}document.querySelectorAll('[data-film-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filmView===filmMapView)));initializeMap();if(selectedFilm!=null){renderSelectedFilmLocations();return;}fitDefaultMapView();$('mapStatus').textContent=filmMapView==='india'?'India extent · choose World to zoom out.':'World extent · choose India to focus on India.';}
  function drawMarkers(places){
   markers.clearLayers();for(const p of places){
    const story=$('spatialRelation').value==='narrative';
@@ -132,28 +134,43 @@ function initSpatialExplorer({data,openFilm}){
  async function loadRegions(){
   if(regions)return regions;if(regionPromise)return regionPromise;
   regionPromise=(async()=>{
-   const responses=await Promise.all(['india_regions.geojson','region_membership.json'].map(url=>fetch(url)));if(responses.some(r=>!r.ok))throw Error('Region boundaries could not be loaded. Check your connection and try Regions again.');
-   const [collection,membership]=await Promise.all(responses.map(r=>r.json()));
-   regions={features:collection.features,membership,byId:new Map(collection.features.map(f=>[f.properties.id,f]))};
-   const stateNames=new Set(collection.features.filter(f=>f.properties.level==='ADM1').map(f=>SpatialSearch.normalize(f.properties.name)));
+   const urls=['india_regions.geojson','region_membership.json','world_countries.geojson'];const responses=await Promise.all(urls.map(url=>fetch(url)));if(responses.some(r=>!r.ok))throw Error('Country and India boundary layers could not be loaded. Check your connection and try Regions again.');
+   const [india,membership,world]=await Promise.all(responses.map(r=>r.json()));
+   const features=[...world.features,...india.features];
+   regions={features,membership,byId:new Map(features.map(f=>[f.properties.id,f]))};
+   const stateNames=new Set(features.filter(f=>f.properties.level==='ADM1').map(f=>SpatialSearch.normalize(f.properties.name)));
+   const countryNames=new Set(features.filter(f=>f.properties.level==='COUNTRY').flatMap(f=>[f.properties.name,...(f.properties.aliases||[])]).map(SpatialSearch.normalize));
    regions.countryReferences=engine.places.filter(p=>SpatialSearch.normalize(p.name)==='india').map(p=>nodes[p.node][0]);
-   regions.broadReferences=engine.places.filter(p=>stateNames.has(SpatialSearch.normalize(p.name))||SpatialSearch.normalize(p.name)==='india').map(p=>nodes[p.node][0]);
-   const state=$('stateRegion');state.replaceChildren();option(state,'','Choose a state…');for(const f of regions.features.filter(f=>f.properties.level==='ADM1').sort((a,b)=>a.properties.name.localeCompare(b.properties.name)))option(state,f.properties.id,f.properties.name);
+   regions.broadReferences=engine.places.filter(p=>stateNames.has(SpatialSearch.normalize(p.name))||countryNames.has(SpatialSearch.normalize(p.name))||p.kind==='country').map(p=>nodes[p.node][0]);
+   const state=$('stateRegion');state.replaceChildren();option(state,'','Choose a country or state…');
+   for(const [label,level] of [['Countries and territories','COUNTRY'],['Indian states and union territories','ADM1']]){const group=el('optgroup',null,state);group.label=label;for(const f of features.filter(f=>f.properties.level===level).sort((a,b)=>a.properties.name.localeCompare(b.properties.name)))option(group,f.properties.id,f.properties.name);}
    return regions;
   })().catch(err=>{regionPromise=null;throw err;});return regionPromise;
  }
  function option(select,value,text){const o=el('option',text,select);o.value=value;}
+ async function runRegionQuery(plan){
+  await switchTool('region');apply(plan);const r=await loadRegions();let textRegion=plan.regionText,level;
+  if(/\s+district$/i.test(textRegion)){level='ADM2';textRegion=textRegion.replace(/\s+district$/i,'');}
+  else if(/\s+(?:state|union territory)$/i.test(textRegion)){level='ADM1';textRegion=textRegion.replace(/\s+(?:state|union territory)$/i,'');}
+  else if(/\s+country$/i.test(textRegion)){level='COUNTRY';textRegion=textRegion.replace(/\s+country$/i,'');}
+  const matches=r.features.filter(f=>(!level||f.properties.level===level)&&[f.properties.name,...(f.properties.aliases||[]),...(f.properties.country_scope_fallbacks||[])].some(n=>SpatialSearch.normalize(n)===SpatialSearch.normalize(textRegion)));
+  if(!matches.length)throw Error('No country, state or district boundary matches “'+plan.regionText+'”. Try a recorded name such as Poland or Rajasthan.');
+  if(matches.length>1)throw Error('That boundary name is ambiguous. Add “country”, “state” or “district” to specify which area.');
+  const feature=matches[0],parent=feature.properties.level==='ADM2'?feature.properties.state_id:feature.properties.id;
+  $('stateRegion').value=parent;populateDistricts();$('districtRegion').value=feature.properties.level==='ADM2'?feature.properties.id:'';regionContext();await run(true);
+ }
  function populateDistricts(){
   $('districtRegion').replaceChildren();option($('districtRegion'),'','All districts');
   for(const f of districts())option($('districtRegion'),f.properties.id,f.properties.name);
+  $('districtRegionControl').hidden=regions?.byId.get($('stateRegion').value)?.properties.level!=='ADM1';
  }
  function districts(){return regions?regions.features.filter(f=>f.properties.level==='ADM2'&&f.properties.state_id===$('stateRegion').value).sort((a,b)=>a.properties.name.localeCompare(b.properties.name)):[];}
  function regionContext(fit=false){
   if(!map||!regions||mode!=='region')return;contextLayer.clearLayers();
   const state=regions.byId.get($('stateRegion').value);
-  const features=state?[state,...districts()]:regions.features.filter(f=>f.properties.level==='ADM1');
-  L.geoJSON(features,{style:f=>({color:f.properties.level==='ADM1'?'#52796f':'#889b95',weight:f.properties.level==='ADM1'?2:1,fillOpacity:.04}),onEachFeature:(f,layer)=>{
-   layer.bindTooltip(f.properties.name);layer.on('click',e=>{L.DomEvent.stopPropagation(e);invalidate();if(f.properties.level==='ADM1'){$('stateRegion').value=f.properties.id;populateDistricts();}else $('districtRegion').value=f.properties.id;regionContext();run(true);});
+  const features=state?(state.properties.level==='ADM1'?[state,...districts()]:[state]):regions.features.filter(f=>f.properties.level==='COUNTRY');
+  L.geoJSON(features,{style:f=>({color:['COUNTRY','ADM1'].includes(f.properties.level)?'#52796f':'#889b95',weight:['COUNTRY','ADM1'].includes(f.properties.level)?2:1,fillOpacity:.04}),onEachFeature:(f,layer)=>{
+   layer.bindTooltip(f.properties.name);layer.on('click',e=>{L.DomEvent.stopPropagation(e);invalidate();if(['COUNTRY','ADM1'].includes(f.properties.level)){$('stateRegion').value=f.properties.id;populateDistricts();$('districtRegion').value='';}else $('districtRegion').value=f.properties.id;regionContext();run(true);});
   }}).addTo(contextLayer);
   if(fit&&contextLayer.getLayers().length)map.fitBounds(contextLayer.getBounds(),{padding:[20,20]});
  }
@@ -201,9 +218,9 @@ function initSpatialExplorer({data,openFilm}){
     if(!drawn)throw Error('Draw and finish an area first.');selected=engine.searchArea(o,drawn);features=[drawn];label='Your drawn area';notes='Locations inside your polygon, including its boundary.';
    }else if(searchMode==='region'){
     const r=await loadRegions();if(token!==revision)return;
-    const feature=r.byId.get($('districtRegion').value||$('stateRegion').value);if(!feature)throw Error('Choose a state or district first.');
-    o.excludePlaces=feature.properties.level==='ADM2'?r.broadReferences:r.countryReferences;
-    selected=engine.searchArea(o,feature);features=[feature];label=feature.properties.name+' · '+(feature.properties.level==='ADM1'?'state / union territory':'district');notes='Published boundary overlay. Known country references are excluded; district searches also exclude state references.';
+    const feature=r.byId.get($('districtRegion').value||$('stateRegion').value);if(!feature)throw Error('Choose a country, state or district first.');
+    if(feature.properties.level==='ADM2')o.excludePlaces=r.broadReferences;else if(feature.properties.level==='ADM1')o.excludePlaces=r.countryReferences;
+    selected=engine.searchArea(o,feature);features=[feature];label=feature.properties.name+' · '+({COUNTRY:'country / territory',ADM1:'state / union territory',ADM2:'district'}[feature.properties.level]);notes=feature.properties.level==='COUNTRY'?'Generalized Natural Earth country boundary overlay.':feature.properties.level==='ADM2'?'Published district boundary overlay; broad country and state references are excluded.':'Published Indian state boundary overlay; the broad India country reference is excluded.';if(feature.properties.country_scope_fallbacks?.length)notes+=' Abu Dhabi searches use the full United Arab Emirates country outline because no emirate polygon is bundled.';
    }else{
     if(!center)throw Error('Choose a starting point first.');if(searchMode==='route'&&!end)throw Error('Choose a destination first.');
     const costing=$('travelMode').value,minutes=Number($('travelMinutes').value),travelLabel=$('travelMode').selectedOptions[0].textContent;
@@ -231,7 +248,7 @@ function initSpatialExplorer({data,openFilm}){
    $('mapStatus').textContent=searchMode==='route'||searchMode==='time'?'Road analysis: Valhalla / FOSSGIS · © OpenStreetMap contributors':'Selection complete · '+places.size+' matching locations';
    $('downloadSpatial').disabled=!results.length;$('downloadAnalysis').disabled=false;$('spatialResults').replaceChildren();
    if(!results.length)empty('No recorded matches here.','Try a wider area or different movie filters. Locations without coordinates cannot appear.');more();
-   if(searchMode==='region')renderRanking(o);
+   if(searchMode==='region'&&regions.byId.get($('districtRegion').value||$('stateRegion').value)?.properties.level==='ADM1')renderRanking(o);
   }catch(e){if(token!==revision)return;error(e.message);$('spatialSummary').textContent='Search could not be completed.';$('mapStatus').textContent='Adjust your selection and try again.';}
   finally{if(token===revision){$('runSpatial').disabled=false;$('cancelSpatial').hidden=true;controller=null;}}
  }
@@ -298,7 +315,7 @@ function initSpatialExplorer({data,openFilm}){
  };
  $('placeForm').onsubmit=e=>{e.preventDefault();resolvePlace($('placeSearch').value);};
  $('radiusForm').onsubmit=e=>{e.preventDefault();run(true);};
- $('spatialQueryForm').onsubmit=e=>{e.preventDefault();try{const parsed=SpatialSearch.parseQuery($('spatialQuery').value,engine.genres,years);switchTool('nearby');apply(parsed);if(parsed.place===null){if(!center)throw Error('Choose a point before asking about “here”.');run(true);}else{$('placeSearch').value=parsed.place;resolvePlace(parsed.place,()=>run(true));}}catch(err){error(err.message);}};
+ $('spatialQueryForm').onsubmit=async e=>{e.preventDefault();try{const parsed=SpatialSearch.parseQuery($('spatialQuery').value,engine.genres,years);if(parsed.intent==='region'){await runRegionQuery(parsed);return;}await switchTool('nearby');apply(parsed);if(parsed.place===null){if(!center)throw Error('Choose a point before asking about “here”.');run(true);}else{$('placeSearch').value=parsed.place;resolvePlace(parsed.place,()=>run(true));}}catch(err){error(err.message);}};
  $('stateRegion').onchange=()=>{invalidate();populateDistricts();regionContext(true);};$('districtRegion').onchange=()=>invalidate();
  document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>switchTool(b.dataset.tool));
  document.querySelectorAll('[data-radius]').forEach(b=>b.onclick=()=>{$('radiusKm').value=$('radiusSlider').value=b.dataset.radius;invalidate();});
@@ -313,7 +330,16 @@ function initSpatialExplorer({data,openFilm}){
  $('drawFinish').onclick=finishDrawing;$('drawClear').onclick=()=>{invalidate();drawPoints=[];drawn=null;drawing=false;renderDrawing();};
  $('drawAdd').onclick=()=>{if(!$('drawLat').value||!$('drawLon').value){error('Enter both latitude and longitude.');return;}drawing=true;addDrawPoint([Number($('drawLat').value),Number($('drawLon').value)]);};
  $('cancelSpatial').onclick=()=>invalidate('Calculation cancelled.');$('fitAnalysis').onclick=()=>{initializeMap();fitSelection();};
- $('resetMap').onclick=()=>{center=end=null;centerName=endName='';drawPoints=[];drawn=null;drawing=false;apply({radiusKm:10,relation:'filming',genre:'',yearFrom:years[0],yearTo:years[1]});$('placeSearch').value='';$('spatialQuery').value='';switchTool('nearby');map.setView([22.5,79],5);};
+ function resetMap(){
+  selectedFilm=null;try{localStorage.removeItem('places-stories-selected-film');sessionStorage.removeItem('places-stories-selected-film');}catch{}
+  const url=new URL(location.href);if(url.searchParams.has('film')){url.searchParams.delete('film');history.replaceState(history.state,'',url);}
+  window.dispatchEvent(new Event('places-stories-clear-film-selection'));
+  center=end=null;centerName=endName='';drawPoints=[];drawn=null;drawing=false;map?.closePopup();$('showHeritageReferences').checked=true;
+  apply({radiusKm:10,relation:'filming',genre:'',yearFrom:years[0],yearTo:years[1],heritageOnly:false,excludeBroad:false});$('placeSearch').value='';$('spatialQuery').value='';$('placeChoices').replaceChildren();$('placePanel').hidden=true;
+  $('stateRegion').value='';populateDistricts();
+  switchTool('nearby').then(()=>{renderSelectedFilmLocations();fitDefaultMapView();$('mapStatus').textContent=filmMapView==='india'?'India extent · no movie selected.':'World extent · no movie selected.';});
+ }
+ $('clearFilmSelection').onclick=resetMap;$('resetMap').onclick=resetMap;
  $('moreSpatial').onclick=more;apply({radiusKm:10,relation:'filming',genre:'',yearFrom:years[0],yearTo:years[1]});for(const genre of engine.genres)option($('spatialGenre'),genre,genre);$('spatialControls').disabled=false;
  const openPlace=p=>{switchTool('nearby');choose(point(p),p.name);$('showHeritageReferences').checked=true;map.setView(point(p),13);explore(p);$('spatial').scrollIntoView({block:'start'});};
  initSongGeotagging({data,getPoint:()=>({center,name:centerName})});

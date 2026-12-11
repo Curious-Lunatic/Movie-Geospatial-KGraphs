@@ -33,7 +33,7 @@ def load_api_key():
 TOOL_DECLARATIONS = [
     {
         "name": "search_movies_nearby",
-        "description": "Find movies filmed or set within a radius (0.1 to 2000 km) of a named place or heritage site.",
+        "description": "Use only for movies near/around a place or within a specified radius. For movies in a country or region, use search_movies_in_region so its full boundary is searched.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
@@ -51,11 +51,11 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "search_movies_in_region",
-        "description": "Find movies filmed or set inside an Indian state, union territory, or district boundary.",
+        "description": "Find movies filmed or story-set inside the full boundary of a country or region. Use this for 'movies in [place]' or 'movies shot in [country]'; use nearby search only when the user asks near/around a point or gives a radius. India has state/district boundaries; elsewhere this build uses country boundaries. Abu Dhabi resolves to the United Arab Emirates country polygon because no emirate boundary is bundled.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
-                "regionText": {"type": "STRING", "description": "State, union territory, or district name (e.g., 'Rajasthan', 'Agra district', 'Kerala')."},
+                "regionText": {"type": "STRING", "description": "Country or region name (e.g., 'Poland', 'Rajasthan', 'Agra district', 'Kerala', or 'Abu Dhabi', which uses the UAE country polygon)."},
                 "relation": {"type": "STRING", "enum": ["filming", "narrative", "both"], "description": "Default 'filming'."},
                 "genre": {"type": "STRING", "description": "Optional genre filter."},
                 "yearFrom": {"type": "INTEGER", "description": "Optional start release year."},
@@ -220,7 +220,8 @@ def build_system_instruction(context):
         f"Previous active search plan: {prev_text}.\n\n"
         "Guidelines:\n"
         "1. For graph-wide movie counts by genre, release year or decade, do not call a spatial function. Use the graph's explicit genre and release-year relationships when available; otherwise explain the limitation plainly. Never substitute 'India' for a missing region.\n"
-        "2. Whenever the user asks to find movies, heritage sites, song locations, routes, travel-time reachable areas, "
+        "2. Whenever the user asks to find movies in a named country, Indian state/union territory or district, "
+        "heritage sites, song locations, routes, travel-time reachable areas, "
         "drawn polygon searches, or to inspect a specific film or place/landmark/Google Maps link, ALWAYS call the most "
         "appropriate tool function so the interactive map and panels update in-place.\n"
         "3. If the user asks for places/locations connected to films of a genre (for example, 'what places are associated with Romance'), "

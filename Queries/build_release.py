@@ -10,7 +10,7 @@ def main():
             subprocess.run([sys.executable,str(ROOT/'Queries'/script)],cwd=ROOT,check=True)
     source=ROOT/'Dataset/integrated';target=ROOT/'outputs/release-site';target.mkdir(parents=True,exist_ok=True)
     for name in ['portal','atlas-data','analysis']:shutil.copytree(source/name,target/name,dirs_exist_ok=True)
-    for name in ['atlas.html','review.html','graph_explorer.html','india_regions.geojson','region_membership.json','boundary_sources.json','identity_changes.csv','identity_duplicates.csv','entity_aliases.csv','song_locations.csv','evaluation.json','summary.json','romance_places.csv','heritage_genres.csv','spatial_locations.geojson']:
+    for name in ['atlas.html','review.html','graph_explorer.html','india_regions.geojson','world_countries.geojson','world_countries_shapefile.zip','region_membership.json','boundary_sources.json','identity_changes.csv','identity_duplicates.csv','entity_aliases.csv','song_locations.csv','evaluation.json','summary.json','romance_places.csv','heritage_genres.csv','spatial_locations.geojson']:
         shutil.copyfile(source/name,target/name)
     for name in ['graph.ttl','claims.csv']:
         with (source/name).open('rb') as stream,(target/(name+'.gz')).open('wb') as output:

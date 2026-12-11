@@ -12,6 +12,9 @@ engine, map, filters and exports. It needs no API key or language-model service.
 | Only heritage / within 10 km / only Romance / after 2010 | Refine the previous spatial question |
 | Romance movies in Rajasthan | Published state boundary overlay |
 | Movies in Agra district | District overlay with broad-reference exclusions |
+| Movies shot in Poland | Natural Earth country polygon overlay |
+| Movies in Abu Dhabi | Full UAE country polygon; no emirate boundary is bundled |
+| Movies near Abu Dhabi | Radius search around the Abu Dhabi reference point |
 | Tell me about Fanaa 2006 | Film's recorded graph connections |
 | Where was Fanaa filmed? | Filming links, separate from story settings |
 | Songs / characters / heritage sites in Fanaa | Category-specific film connections |
@@ -41,7 +44,7 @@ The atlas is part of the existing graph explorer. The statistics and movie graph
 | --- | --- | --- |
 | Nearby | Haversine distance selection and a geographic circle | Place/map point; 0.1–2,000 km |
 | Heritage | The same radius selection centred on a recorded heritage site | Heritage name; radius |
-| Regions | Point-in-polygon overlay with state/district boundaries | State/union territory; optional district |
+| Regions | Point-in-polygon overlay with country, state and district boundaries | Country; Indian state/union territory; optional district |
 | Draw area | Polygon containment including holes and boundaries | Map clicks or coordinates; finish/undo/clear |
 | Along a route | Road route → geographic corridor buffer → point-in-polygon selection | Start/end; car/walking/bicycle; 0.1–250 km corridor |
 | Travel time | Road-network isochrone → point-in-polygon selection | Start; car/walking/bicycle; 5–120 minutes |
@@ -56,23 +59,23 @@ Common filters cover filming/story setting/both, genre, release years and herita
 - Results link to the movie graph, Google Maps and available source evidence.
 - CSV exports contain every matching movie/place relationship, coordinates, source references, distance type and search filters.
 - GeoJSON exports include the search geometry, actual route if applicable, and every matching movie/place connection. Open directly in QGIS.
-- The existing deterministic typed-query parser is an optional **nearby-search** shortcut. It does not interpret arbitrary region, polygon or routing questions.
+- The deterministic typed-query parser supports nearby-radius searches and named country/state/district boundary searches. It does not interpret arbitrary polygon or routing questions.
 
-Examples: `Movies within 10 km of Agra Fort`, `Romance movies near Jaipur between 2000 and 2020`, `Movies set within 25 km of here`.
+Examples: `Movies within 10 km of Agra Fort`, `Romance movies near Jaipur between 2000 and 2020`, `Movies shot in Poland`, `Movies set within 25 km of here`.
 
 ## Data and geographic limitations
 
 Coordinates are representative points, often for cities, regions or heritage properties. They are not necessarily shooting addresses. Being near a heritage site does not establish a filmed-at relationship with that site. Corridor distance means distance from the route, not the driving distance required to leave it. Travel-time contours are modelled areas and are not per-location arrival-time guarantees or live-traffic predictions.
 
-The committed `data/` folder contains **36 state/union-territory features and 735 district features**, plus a place-to-region join. These are generated from geoBoundaries revision `9469f09`. The source metadata reports 2011 for states and 2021 for districts; they are research layers and may differ from current administrative boundaries. Actual feature counts are used, rather than the upstream metadata's district count of 736.
+The committed `data/` folder contains **177 Natural Earth country/territory polygons**, **36 Indian state/union-territory features**, and **735 Indian district features**, plus the Indian place-to-region join. Natural Earth supplies generalized 1:110m country outlines, suitable for country-level research queries but not legal border determination. The zipped shapefile and derived GeoJSON are both provided. Indian administrative features are generated from geoBoundaries revision `9469f09`; metadata reports 2011 for states and 2021 for districts, so these research layers may differ from current administrative boundaries. Actual feature counts are used, rather than the upstream metadata's district count of 736. The UAE has no bundled emirate-level geometry, so a query for movies **in Abu Dhabi** uses the full United Arab Emirates country polygon; a **near Abu Dhabi** query remains a radius search around the city reference point.
 
-Known India/state reference points are excluded from district results and district rankings. Otherwise a broad reference such as “Rajasthan” would incorrectly inflate the district containing its representative point. State results exclude the country reference, while retaining state-level records. Other unresolved granularity limitations are disclosed in the interface.
+Known India/state reference points are excluded from district results and district rankings. Otherwise a broad reference such as “Rajasthan” would incorrectly inflate the district containing its representative point. State results exclude the India country reference, while retaining state-level records. Country results use recorded points inside the corresponding country polygon; coordinates retain their original precision labels. Other unresolved granularity limitations are disclosed in the interface.
 
-`boundary_sources.json` records the original metadata, source URLs, source hashes, licenses and preparation method. The state layer is licensed CC BY 2.5 IN; the district layer is ODbL 1.0 (Pathways Data / Local Government Directory). Derived boundary geometry and its membership index are distributed openly here with those source obligations. Movie records retain their own provenance.
+`boundary_sources.json` records the original metadata, source URLs, source hashes, licenses and preparation method. Natural Earth boundaries are public domain; the state layer is licensed CC BY 2.5 IN; the district layer is ODbL 1.0 (Pathways Data / Local Government Directory). Derived boundary geometry and its membership index are distributed with those source obligations. Movie records retain their own provenance.
 
 ## QGIS role and reproducibility
 
-`Queries/prepare_spatial_boundaries.py` uses Shapely to repair geometry, simplify it with topology preservation at 0.001 degrees, set a 0.00001-degree coordinate precision grid, assign districts to states by greatest polygon overlap, and join place points to the resulting polygons. QGIS can inspect or reproduce those operations. **No new QGIS process is invoked by the website.**
+`Queries/prepare_spatial_boundaries.py` uses Shapely to repair and simplify geometry, set a 0.00001-degree precision grid, assign districts to states by greatest polygon overlap, and join Indian place points to the resulting polygons. Country queries run a point-in-polygon overlay against the bundled Natural Earth boundaries. QGIS can inspect the source shapefile or derived GeoJSON and reproduce the operations. **No QGIS server or QGIS process is invoked by the website.**
 
 To inspect an analysis in QGIS, drag the downloaded GeoJSON into QGIS. The file uses WGS 84 longitude/latitude. It contains both polygon/line analysis features and movie-location points; QGIS may offer separate geometry layers. Filter by `role`. For independent metre-based buffers, reproject to an appropriate local projected CRS first. Region source layers are also linked from the website.
 
@@ -81,7 +84,7 @@ The nearby-search tests compare against the existing saved `GIS/qgis_report.json
 Build and test from the repository root:
 
 ```sh
-# Only needed when regenerating boundary assets:
+# Only needed when regenerating boundary assets (includes pyogrio):
 python -m pip install -r Queries/webmap/requirements.txt
 python Queries/prepare_spatial_boundaries.py
 
@@ -92,7 +95,7 @@ node Queries/webmap/spatial_tools.test.cjs
 python Queries/prepare_vercel_site.py
 ```
 
-Source download caches are under ignored `outputs/boundary-sources/`. Use `--cache` to reuse an existing source download. The deployment builder copies the prepared layers and serves the large region GeoJSON gzip-compressed; it loads only when Regions is selected.
+Source download caches are under ignored `outputs/boundary-sources/`. Use `--cache` to reuse an existing India source download. To regenerate only countries from the committed shapefile archive, run `python Queries/prepare_spatial_boundaries.py --countries-only`. The deployment builder copies the prepared layers and serves the GeoJSON gzip-compressed; boundaries load only when Regions is selected.
 
 ## Routing service
 

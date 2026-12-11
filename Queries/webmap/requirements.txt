@@ -1,2 +1,3 @@
 # Only for regenerating the committed region assets, not running the website.
 shapely==2.2.0
+pyogrio>=0.7.2

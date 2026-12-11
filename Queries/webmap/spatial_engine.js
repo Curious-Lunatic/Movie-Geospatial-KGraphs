@@ -79,12 +79,20 @@ function parseQuery(text,genres,years=[1970,2025]){
  if(yearMatch){yearFrom=+yearMatch[1];yearTo=+yearMatch[2];q=q.slice(0,yearMatch.index);}
  else {const single=q.match(/\s+(after|before|in)\s+(\d{4})$/i);if(single){const y=+single[2];if(single[1].toLowerCase()==='after')yearFrom=y+1;else if(single[1].toLowerCase()==='before')yearTo=y-1;else yearFrom=yearTo=y;q=q.slice(0,single.index);}}
  const match=q.match(/^(?:(?:show|list|find)\s+)?(?:all\s+)?(?:(.+?)\s+)?(?:movies|films)(?:\s+(filmed|shot|set))?\s+(?:within\s+([\d.]+)\s*(?:km|kilometers|kilometres)\s+(?:of|around)|near|around)\s+(.+)$/i);
- if(!match)throw Error('Try “Movies within 10 km of Agra Fort” or “Romance movies near Jaipur between 2000 and 2020”. Use a place name or “here” for the selected point.');
- let genre='';if(match[1]){genre=genres.find(g=>normalize(g)===normalize(match[1]));if(!genre)throw Error('That genre or query filter is not supported. Choose a genre from the controls, or use one of the examples.');}
- const radiusKm=match[3]?Number(match[3]):10,relation=match[2]?.toLowerCase()==='set'?'narrative':'filming';
- const place=match[4].trim();if(/\b(?:starring|except|excluding|not|and|or|with|without|after|before|between|from)\b/i.test(place))throw Error('Please use one place and the supported year/genre filters. Actor, exclusion and multiple-place queries are not supported yet.');
- const options={radiusKm,yearFrom,yearTo,genre,relation,heritageOnly:false};validate({...options,center:[0,0]});
- return {...options,place:/^(here|this point|this area|selected point|selected area)$/i.test(place)?null:place};
+ if(match){
+  let genre='';if(match[1]){genre=genres.find(g=>normalize(g)===normalize(match[1]));if(!genre)throw Error('That genre or query filter is not supported. Choose a genre from the controls, or use one of the examples.');}
+  const radiusKm=match[3]?Number(match[3]):10,relation=match[2]?.toLowerCase()==='set'?'narrative':'filming';
+  const place=match[4].trim();if(/\b(?:starring|except|excluding|not|and|or|with|without|after|before|between|from)\b/i.test(place))throw Error('Please use one place and the supported year/genre filters. Actor, exclusion and multiple-place queries are not supported yet.');
+  const options={radiusKm,yearFrom,yearTo,genre,relation,heritageOnly:false};validate({...options,center:[0,0]});
+  return {...options,place:/^(here|this point|this area|selected point|selected area)$/i.test(place)?null:place};
+ }
+ const areaMatch=q.match(/^(?:(?:show|list|find)\s+)?(?:all\s+)?(?:(.+?)\s+)?(?:movies|films)(?:\s+(filmed|shot|set|located|made))?\s+(?:in|inside|within)\s+(.+)$/i);
+ if(areaMatch){
+  let genre='';if(areaMatch[1]){genre=genres.find(g=>normalize(g)===normalize(areaMatch[1]));if(!genre)throw Error('That genre or query filter is not supported. Choose a genre from the controls, or use one of the examples.');}
+  const regionText=areaMatch[3].trim();if(/\b(?:starring|except|excluding|not|with|without|after|before|between|from)\b/i.test(regionText))throw Error('Please name one country, state or district and use the supported year/genre filters.');
+  return {intent:'region',radiusKm:10,yearFrom,yearTo,genre,relation:areaMatch[2]?.toLowerCase()==='set'?'narrative':'filming',heritageOnly:false,excludeBroad:false,regionText};
+ }
+ throw Error('Try “Movies within 10 km of Agra Fort”, “Romance movies near Jaipur between 2000 and 2020”, or “Movies shot in Poland”.');
 }
 const api={MAX_RADIUS_KM,distanceKm,createEngine,parseQuery,normalize,placeLabel,precisionNote};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SpatialSearch=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

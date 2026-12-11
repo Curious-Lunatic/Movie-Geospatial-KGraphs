@@ -76,5 +76,20 @@
     "ADM1": 36,
     "ADM2": 735
   },
-  "notice": "Source metadata reports state year 2011 and district year 2021. Boundaries may not reflect current administrative divisions. These are research layers, not an authoritative boundary statement."
+  "notice": "Source metadata reports state year 2011 and district year 2021. Boundaries may not reflect current administrative divisions. These are research layers, not an authoritative boundary statement.",
+  "COUNTRY": {
+    "boundarySource": "Natural Earth Admin-0 country and territory boundaries",
+    "boundarySourceURL": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/",
+    "boundaryLicense": "Public domain",
+    "scale": "1:110m (generalized world map boundaries)",
+    "sourceFiles": "world_countries_shapefile.zip",
+    "sourceArchiveSHA256": "52bca821cfa71275e07351dda7ea5bc466f163a49d742dccb4cfd0f0950ace34",
+    "outputFile": "world_countries.geojson",
+    "processing": "Shapely make_valid; topology-preserving simplification 0.01 degrees; coordinate precision grid 0.00001 degrees.",
+    "featureCount": 177,
+    "notice": "The source contains generalized country and territory map units. Boundaries are for research and visualization, not legal boundary determination; small islands and disputed areas reflect the source map.",
+    "countryScopeFallbacks": {
+      "Abu Dhabi": "United Arab Emirates country polygon; an Abu Dhabi emirate polygon is not bundled."
+    }
+  }
 }

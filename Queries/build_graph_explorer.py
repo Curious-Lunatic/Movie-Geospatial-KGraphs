@@ -166,7 +166,7 @@ def build(directory, poster_source=ROOT / 'Queries' / 'tmdb_details.jsonl'):
     panel = (webmap / 'chat_panel.html').read_text(encoding='utf-8')+(webmap/'song_tag_panel.html').read_text(encoding='utf-8') + panel
     template = template.replace('<!--__WEBMAP_PANEL__-->', panel +
                                 '<script type="text/plain" id="tajQueryText">' + query + '</script>')
-    for name in ('india_regions.geojson', 'region_membership.json', 'boundary_sources.json'):
+    for name in ('india_regions.geojson', 'world_countries.geojson', 'world_countries_shapefile.zip', 'region_membership.json', 'boundary_sources.json'):
         shutil.copyfile(webmap / 'data' / name, directory / name)
     scripts = '\n'.join((webmap / file).read_text(encoding='utf-8') for file in ('vendor/leaflet.js', 'vendor/turf.min.js', 'spatial_tools.js', 'spatial_engine.js', 'song_geo.js', 'song_geotag_ui.js', 'chat_engine.js', 'chat_ui.js', 'place_context.js', 'place_panel.js', 'spatial_ui.js'))
     # Keep redistribution notices in the deployed bundle as well as the source tree.

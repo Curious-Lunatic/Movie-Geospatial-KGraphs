@@ -4,10 +4,50 @@
 const Spatial=typeof module==='object'&&module.exports?require('./spatial_engine.js'):root.SpatialSearch;
 const SongTools=typeof module==='object'&&module.exports?require('./song_geo.js'):root.SongGeo;
 const normalize=Spatial.normalize;
-const help='Ask anything about Indian cinema locations, heritage sites, routes, travel times, polygons, or films — e.g. “Movies within 5 km of Taj Mahal”, “Movies along the route from Delhi to Agra”, “Locations within 60 minutes drive from Mumbai”, “Explore Agra Fort”, or “Tell me about Fanaa 2006”.';
+const help='Ask about cinema locations, country/state boundaries, heritage sites, routes, travel times, polygons, or films — e.g. “Movies shot in Poland”, “Movies within 5 km of Taj Mahal”, “Movies along the route from Delhi to Agra”, “Explore Agra Fort”, or “Tell me about Fanaa 2006”.';
 
 function defaults(years){
  return {radiusKm:10,relation:'filming',genre:'',yearFrom:years[0],yearTo:years[1],heritageOnly:false,excludeBroad:false};
+}
+
+function boundaryNames(properties){
+ return [properties.name,...(properties.aliases||[]),...(properties.country_scope_fallbacks||[])].filter(Boolean);
+}
+
+function regionPlanFromQuestion(text,regions,genres,years){
+ // Parse clear region questions locally before asking Gemini. This prevents a
+ // country/region search from being misrouted as a point-radius search.
+ const query=String(text).trim()
+  .replace(/^(?:(?:are|is)\s+there(?:\s+any)?|how\s+many|tell\s+me|can\s+you|could\s+you|would\s+you|show\s+me|find\s+me|list\s+me|please|what|which|any|some|all)\s+/i,'')
+  .replace(/\b(?:have\s+been|were)\s+(?=(?:filmed|shot|set|located|made)\s+in\b)/i,'')
+  .replace(/\b(?:are|located)\s+(?=in\b)/i,'');
+ let parsed;
+ try{parsed=Spatial.parseQuery(query,genres,years);}catch{}
+ if(parsed?.intent==='region'){
+  const wanted=normalize(parsed.regionText);
+  const matches=regions.features.filter(f=>boundaryNames(f.properties).some(name=>normalize(name)===wanted));
+  if(matches.length===1)return {...defaults(years),...parsed,intent:'region',regionText:matches[0].properties.name};
+ }
+ // Cover conversational phrasing the compact typed-query parser does not
+ // recognize, while only accepting a name that resolves uniquely to a bundled
+ // boundary or an explicitly documented country-scope fallback.
+ const haystack=' '+normalize(text)+' ';
+ const candidates=[];
+ for(const feature of regions.features)for(const name of boundaryNames(feature.properties)){
+  const key=normalize(name);if(key&&haystack.includes(' '+key+' '))candidates.push({feature,key});
+ }
+ if(!candidates.length)return null;
+ const longest=Math.max(...candidates.map(x=>x.key.length)),best=candidates.filter(x=>x.key.length===longest);
+ const matches=[...new Map(best.map(x=>[x.feature.properties.id,x.feature])).values()];
+ if(matches.length!==1)return null;
+ const q=normalize(text),pair=String(text).match(/\b(?:between|from)\s+(19\d{2}|20\d{2})\s+(?:and|to)\s+(19\d{2}|20\d{2})\b/i);
+ const single=String(text).match(/\b(after|before|in)\s+(19\d{2}|20\d{2})\b/i);
+ const genre=genres.find(name=>(' '+q+' ').includes(' '+normalize(name)+' '))||'';
+ const relation=/\b(?:both|filming and story)\b/i.test(text)?'both':/\b(?:set|story|narrative)\b/i.test(text)?'narrative':'filming';
+ const filters={...defaults(years),genre,relation};
+ if(pair){filters.yearFrom=Number(pair[1]);filters.yearTo=Number(pair[2]);}
+ else if(single){const y=Number(single[2]);if(single[1].toLowerCase()==='after')filters.yearFrom=y+1;else if(single[1].toLowerCase()==='before')filters.yearTo=y-1;else filters.yearFrom=filters.yearTo=y;}
+ return {...filters,intent:'region',regionText:matches[0].properties.name};
 }
 
 function genreName(text,genres){
@@ -129,8 +169,9 @@ function createAssistant(data,{engine=Spatial.createEngine(data),getRegions=asyn
  }
 
  function countMoviesQuestion(text){
+  const regionMention=/\b(?:in|inside)\s+(?:the\s+)?[\p{L}\p{M}.'’ -]+(?=\s+(?:between|from)\s+(?:19|20)\d{2}\s+(?:and|to)\s+(?:19|20)\d{2}\s*[?.!]*$|[?.!]*$)/iu.test(text)&&! /\bgenre\b/i.test(text);
   if(!/\b(?:how many|count|number of)\b/i.test(text)||! /\b(?:movies|films)\b/i.test(text)||
-     /\b(?:filmed|shot|shoot|location|place|near|around|within|route|distance|set in|story setting|district|state|buffer)\b/i.test(text))return null;
+     regionMention||/\b(?:filmed|shot|shoot|location|place|near|around|within|route|distance|set in|story setting|district|state|buffer)\b/i.test(text))return null;
   const genre=engine.genres.find(name=>normalize(text).includes(normalize(name)))||'';
   const exactYears=[...text.matchAll(/\b(?:19|20)\d{2}\b(?!s)/gi)].map(m=>Number(m[0]));
   const decadeTokens=[...text.matchAll(/\b(?:(?:19|20)\d0s|\d0s)\b/gi)].map(m=>m[0]);
@@ -200,15 +241,26 @@ async function answer(text,previous=null,selection={},history=[],lastAnswer=null
   let plan=selection.plan||null;
   let llmResponse=null;
   if(!plan){
-   llmResponse=await askLLM({message:q,history,previous,genres:engine.genres,years});
-   if(!llmResponse.toolCall){
-    return {kind:'text',plan:previous,summary:llmResponse.reply||help};
+   const regionRequest=/\b(?:movie|film)s?\b/i.test(q)&&
+    /\b(?:in|inside|within|throughout)\b/i.test(q)&&
+    !/\b(?:near|around|buffer|radius|route|along|reachable|not|without|except|excluding)\b/i.test(q)&&
+    !/\bwithin\s+[\d.]+\s*(?:km|kilometers|kilometres)\b/i.test(q);
+   if(regionRequest){
+    try{plan=regionPlanFromQuestion(q,await getRegions(),engine.genres,years);}catch{}
    }
-   if(llmResponse.toolCall.name==='search_movies_in_region'){
-    const requestedRegion=normalize(llmResponse.toolCall.args?.regionText||''),asked=normalize(q);
-    if(!requestedRegion||requestedRegion==='india'||!asked.includes(requestedRegion))return {kind:'text',plan:null,clearPrevious:true,summary:'I couldn’t identify a specific state or district in that question, so I haven’t run a region search. For graph-wide totals, ask “How many [genre] films were released between [year] and [year]?” For a map search, name a state or district.'};
+   if(!plan){
+    llmResponse=await askLLM({message:q,history,previous,genres:engine.genres,years});
+    if(!llmResponse.toolCall){
+     return {kind:'text',plan:previous,summary:llmResponse.reply||help};
+    }
+    if(llmResponse.toolCall.name==='search_movies_in_region'){
+     const requestedRegion=normalize(llmResponse.toolCall.args?.regionText||''),asked=normalize(q);
+     const boundaries=await getRegions(),boundary=boundaries.features.find(f=>boundaryNames(f.properties).some(name=>normalize(name)===requestedRegion));
+     const mentioned=boundaryNames(boundary?.properties||{}).some(name=>asked.includes(normalize(name)));
+     if(!requestedRegion||!mentioned)return {kind:'text',plan:null,clearPrevious:true,summary:'I couldn’t identify a specific country, state or district in that question, so I haven’t run a region search. For graph-wide totals, ask “How many [genre] films were released between [year] and [year]?” For a map search, name a country, state or district.'};
+    }
+    plan=planFromToolCall(llmResponse.toolCall,{previous,genres:engine.genres,years});
    }
-   plan=planFromToolCall(llmResponse.toolCall,{previous,genres:engine.genres,years});
   }
 
   if(plan.intent==='movie')return movie(plan);
@@ -270,23 +322,27 @@ async function answer(text,previous=null,selection={},history=[],lastAnswer=null
    results=engine.search(plan);
   }else if(plan.intent==='region'){
    const r=await getRegions();let textRegion=plan.regionText,level;
-   let found=r.features.filter(f=>normalize(f.properties.name)===normalize(textRegion));
+   let found=r.features.filter(f=>boundaryNames(f.properties).some(n=>normalize(n)===normalize(textRegion)));
    if(!found.length){
     if(/\s+district$/i.test(textRegion)){level='ADM2';textRegion=textRegion.replace(/\s+district$/i,'');}
     if(/\s+state$/i.test(textRegion)){level='ADM1';textRegion=textRegion.replace(/\s+state$/i,'');}
-    found=r.features.filter(f=>(!level||f.properties.level===level)&&normalize(f.properties.name)===normalize(textRegion));
+    if(/\s+country$/i.test(textRegion)){level='COUNTRY';textRegion=textRegion.replace(/\s+country$/i,'');}
+    found=r.features.filter(f=>(!level||f.properties.level===level)&&boundaryNames(f.properties).some(n=>normalize(n)===normalize(textRegion)));
    }
-   if(!found.length)throw Error('No state or district boundary matches “'+plan.regionText+'”. Use a recorded state/district name; nearby queries use place names.');
-   if(found.length>1)throw Error('That boundary name is ambiguous. Add “state” or “district”, or choose it in Regions.');
-   const f=found[0];plan.regionId=f.properties.id;plan.regionText=f.properties.name;plan.stateId=f.properties.level==='ADM1'?f.properties.id:f.properties.state_id;
-   plan.excludePlaces=f.properties.level==='ADM2'?r.broadReferences:r.countryReferences;
+   if(!found.length)throw Error('No country, state or district boundary matches “'+plan.regionText+'”. Try a recorded country name or Indian state/district.');
+   if(found.length>1)throw Error('That boundary name is ambiguous. Add “country”, “state” or “district”, or choose it in Regions.');
+   const f=found[0];plan.regionId=f.properties.id;plan.regionText=f.properties.name;plan.stateId=f.properties.level==='ADM2'?f.properties.state_id:f.properties.id;
+   if(f.properties.level==='ADM2')plan.excludePlaces=r.broadReferences;else if(f.properties.level==='ADM1')plan.excludePlaces=r.countryReferences;
    results=engine.searchArea(plan,f);
   }else{
    throw Error('Unsupported search intent.');
   }
 
   const count=new Set(results.flatMap(r=>r.matches.map(m=>m.place.node))).size;
-  return {kind:'spatial',plan,results,summary:results.length+' distinct movie'+(results.length===1?'':'s')+' · '+count+' matching place'+(count===1?'':'s'),interpretation:(plan.intent==='nearby'?'Within '+plan.radiusKm+' km of '+plan.placeText:'Inside the '+plan.regionText+' boundary')+' · '+({filming:'filming',narrative:'story settings',both:'filming and story settings'}[plan.relation])+' · '+(plan.genre||'all genres')+' · '+plan.yearFrom+'–'+plan.yearTo+(plan.heritageOnly?' · heritage locations only':'')+(plan.excludeBroad?' · broad references hidden':''),note:(plan.intent==='nearby'?'Spherical reference-point distance; proximity does not establish filming at the centre.':'Point-in-polygon overlay using the published research boundaries; these may differ from current boundaries.')+' Missing coordinates and missing relationships cannot appear.'};
+  const regionFeature=plan.intent==='region'?((await getRegions()).byId?.get(plan.regionId)||null):null;
+  const regionNote=regionFeature?.properties.level==='COUNTRY'?'Point-in-polygon overlay using generalized Natural Earth country boundaries.':regionFeature?.properties.level==='ADM1'?'Point-in-polygon overlay using published Indian state boundaries.':'Point-in-polygon overlay using published Indian district boundaries.';
+  const fallbackNote=regionFeature?.properties.country_scope_fallbacks?.some(name=>normalize(q).includes(normalize(name)))?' Abu Dhabi is represented by the full United Arab Emirates boundary because an emirate boundary is not bundled.':'';
+  return {kind:'spatial',plan,results,summary:results.length+' distinct movie'+(results.length===1?'':'s')+' · '+count+' matching place'+(count===1?'':'s'),interpretation:(plan.intent==='nearby'?'Within '+plan.radiusKm+' km of '+plan.placeText:'Inside the '+plan.regionText+' boundary')+' · '+({filming:'filming',narrative:'story settings',both:'filming and story settings'}[plan.relation])+' · '+(plan.genre||'all genres')+' · '+plan.yearFrom+'–'+plan.yearTo+(plan.heritageOnly?' · heritage locations only':'')+(plan.excludeBroad?' · broad references hidden':''),note:(plan.intent==='nearby'?'Spherical reference-point distance; proximity does not establish filming at the centre.':regionNote+fallbackNote)+' Missing coordinates and missing relationships cannot appear.'};
  }
  return {answer,engine};
 }

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Prepare versioned India boundaries and spatial joins for the web/QGIS explorer.
-Requires Shapely. Downloads are optional; --cache can reuse downloaded source files.
+"""Prepare India administrative boundaries and global country boundaries for web/QGIS.
+Requires Shapely and pyogrio. India downloads are optional; --cache can reuse them.
 """
 import argparse
 import csv
 import hashlib
 import json
+import re
 import unicodedata
 import urllib.request
+import zipfile
 from pathlib import Path
 from shapely import make_valid, set_precision
 from shapely.geometry import shape, mapping, Point
@@ -16,6 +18,106 @@ from shapely.strtree import STRtree
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = '9469f09'
 OUT = ROOT / 'Queries/webmap/data'
+COUNTRY_ARCHIVE = OUT / 'world_countries_shapefile.zip'
+
+COUNTRY_ALIASES = {
+    'United States of America': ['United States', 'USA', 'US'],
+    'United Kingdom': ['UK', 'Britain', 'Great Britain'],
+    'Russia': ['Russian Federation'],
+    'Dem. Rep. Korea': ['North Korea'],
+    'Korea': ['South Korea'],
+    'Dem. Rep. Congo': ['Democratic Republic of the Congo', 'DR Congo'],
+    'Republic of the Congo': ['Congo-Brazzaville'],
+    'Czechia': ['Czech Republic'],
+    'eSwatini': ['Eswatini', 'Swaziland'],
+    'Macedonia': ['North Macedonia'],
+    'Ivory Coast': ["Cote d'Ivoire", 'Côte d’Ivoire'],
+    'The Bahamas': ['Bahamas'],
+    'The Gambia': ['Gambia'],
+    'Bosnia and Herz.': ['Bosnia and Herzegovina'],
+    'S. Sudan': ['South Sudan'],
+}
+
+# Search fallbacks are place names for which this project does not bundle an
+# administrative polygon. They intentionally resolve to the containing
+# country boundary rather than acting as country-name synonyms.
+COUNTRY_SCOPE_FALLBACKS = {
+    'United Arab Emirates': ['Abu Dhabi'],
+}
+
+
+def prepare_countries(cache):
+    """Prepare the bundled Natural Earth Admin-0 layer for browser and QGIS use."""
+    if not COUNTRY_ARCHIVE.is_file():
+        raise FileNotFoundError(f'Country shapefile archive is missing: {COUNTRY_ARCHIVE}')
+    try:
+        import pyogrio
+    except ImportError as error:
+        raise RuntimeError('Regenerating country polygons requires pyogrio; install it alongside Shapely.') from error
+
+    source_dir = cache / 'naturalearth-admin0'
+    source_dir.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(COUNTRY_ARCHIVE) as archive:
+        for name in archive.namelist():
+            if Path(name).name != name:
+                raise ValueError('Unexpected path in the Natural Earth shapefile archive.')
+        archive.extractall(source_dir)
+    shp = next(source_dir.glob('*.shp'), None)
+    if shp is None:
+        raise ValueError('The country shapefile archive does not contain a .shp file.')
+
+    source = pyogrio.read_dataframe(shp)
+    features, ids = [], set()
+    for _, row in source.iterrows():
+        source_name = str(row['name']).strip()
+        iso = str(row.get('iso_a3') or '').strip().upper()
+        geom = set_precision(make_valid(row.geometry).simplify(.01, preserve_topology=True), .00001)
+        if geom.geom_type not in ('Polygon', 'MultiPolygon'):
+            raise ValueError('Unexpected country geometry: ' + geom.geom_type)
+        slug = re.sub(r'[^a-z0-9]+', '-', source_name.lower()).strip('-') or 'area'
+        feature_id = 'NE-' + (iso if iso and iso != '-99' else slug)
+        if feature_id in ids:
+            feature_id += '-' + slug
+        ids.add(feature_id)
+        name = ''.join(c for c in unicodedata.normalize('NFKD', source_name)
+                       if not unicodedata.combining(c))
+        props = {
+            'id': feature_id,
+            'name': name,
+            'source_name': source_name,
+            'level': 'COUNTRY',
+            'iso_a3': iso if iso != '-99' else '',
+            'continent': str(row.get('continent') or ''),
+            'aliases': COUNTRY_ALIASES.get(source_name, []),
+        }
+        if COUNTRY_SCOPE_FALLBACKS.get(source_name):
+            props['country_scope_fallbacks'] = COUNTRY_SCOPE_FALLBACKS[source_name]
+        features.append(dict(type='Feature', geometry=mapping(geom), properties=props))
+
+    collection = dict(type='FeatureCollection', features=features)
+    output = OUT / 'world_countries.geojson'
+    output.write_text(json.dumps(collection, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+    metadata_path = OUT / 'boundary_sources.json'
+    metadata = json.loads(metadata_path.read_text(encoding='utf-8')) if metadata_path.exists() else {}
+    metadata['COUNTRY'] = {
+        'boundarySource': 'Natural Earth Admin-0 country and territory boundaries',
+        'boundarySourceURL': 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/',
+        'boundaryLicense': 'Public domain',
+        'scale': '1:110m (generalized world map boundaries)',
+        'sourceFiles': 'world_countries_shapefile.zip',
+        'sourceArchiveSHA256': hashlib.sha256(COUNTRY_ARCHIVE.read_bytes()).hexdigest(),
+        'outputFile': 'world_countries.geojson',
+        'processing': 'Shapely make_valid; topology-preserving simplification 0.01 degrees; coordinate precision grid 0.00001 degrees.',
+        'featureCount': len(features),
+        'notice': 'The source contains generalized country and territory map units. Boundaries are for research and visualization, not legal boundary determination; small islands and disputed areas reflect the source map.',
+        'countryScopeFallbacks': {
+            'Abu Dhabi': 'United Arab Emirates country polygon; an Abu Dhabi emirate polygon is not bundled.',
+        },
+    }
+    metadata_path.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+    return dict(countries=len(features), bytes=output.stat().st_size,
+                source_sha256=metadata['COUNTRY']['sourceArchiveSHA256'])
 
 
 def join_places(features):
@@ -84,7 +186,9 @@ def prepare(cache, download=False):
     metadata['counts'] = {k: len(v) for k, v in layers.items()}
     metadata['notice'] = 'Source metadata reports state year 2011 and district year 2021. Boundaries may not reflect current administrative divisions. These are research layers, not an authoritative boundary statement.'
     (OUT / 'boundary_sources.json').write_text(json.dumps(metadata, indent=2) + '\n')
-    print(json.dumps(dict(counts=metadata['counts'], joined_places=len(membership), bytes=(OUT / 'india_regions.geojson').stat().st_size)))
+    country_counts = prepare_countries(cache)
+    print(json.dumps(dict(counts=metadata['counts'], joined_places=len(membership),
+                          bytes=(OUT / 'india_regions.geojson').stat().st_size, **country_counts)))
 
 
 if __name__ == '__main__':
@@ -93,8 +197,12 @@ if __name__ == '__main__':
     parser.add_argument('--download', action='store_true')
     parser.add_argument('--membership-only', action='store_true',
                         help='Refresh place joins against the already published boundaries')
+    parser.add_argument('--countries-only', action='store_true',
+                        help='Regenerate the bundled world country/territory polygons only')
     args = parser.parse_args()
-    if args.membership_only:
+    if args.countries_only:
+        print(json.dumps(prepare_countries(args.cache)))
+    elif args.membership_only:
         features = json.loads((OUT / 'india_regions.geojson').read_text())['features']
         membership = join_places(features)
         (OUT / 'region_membership.json').write_text(json.dumps(membership, separators=(',', ':')))
