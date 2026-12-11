@@ -1,0 +1,5 @@
+# Core build and spatial queries use Python 3.9+ standard library only.
+# Install optional dependencies for RDF/SPARQL/SHACL validation, HTML scraping, and boundary generation:
+-r Queries/requirements-integration.txt
+-r Queries/requirements-location-lists.txt
+-r Queries/webmap/requirements.txt

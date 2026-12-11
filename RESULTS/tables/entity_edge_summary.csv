@@ -1,0 +1,15 @@
+category,count
+Entities: Characters,44416
+Entities: People,42606
+Entities: Songs,20069
+Entities: Films,9510
+Entities: Places,8603
+Edges: cast_member,57969
+Edges: portrays,44416
+Edges: performed_by,31556
+Edges: in_film,20677
+Edges: genre,12316
+Edges: filming,8137
+Edges: director,7538
+Edges: narrative,7269
+Edges: song_filming,54

@@ -1,0 +1,13 @@
+person_id,distinct_places,distinct_films,name
+person:tmdb:35742,305,61,Shah Rukh Khan
+person:tmdb:35070,211,79,Akshay Kumar
+person:tmdb:42802,199,63,Salman Khan
+person:tmdb:81869,194,34,Katrina Kaif
+person:tmdb:6217,190,98,Anupam Kher
+person:tmdb:78749,174,26,Hrithik Roshan
+person:tmdb:37233,163,48,Kareena Kapoor Khan
+person:tmdb:35780,156,73,Amitabh Bachchan
+person:tmdb:35793,152,43,Abhishek Bachchan
+person:tmdb:35747,146,45,Saif Ali Khan
+person:tmdb:53975,145,26,Deepika Padukone
+person:tmdb:72118,144,46,Anil Kapoor

@@ -1,0 +1,85 @@
+{
+  "overview": {
+    "yearly_peak_year": 2023,
+    "yearly_peak_films": 418
+  },
+  "topology": {
+    "graph_nodes": 117128,
+    "graph_unique_edges": 233248,
+    "mean_degree": 3.983,
+    "median_degree": 2.0,
+    "max_degree": 3805
+  },
+  "multihop": {
+    "heritage_linked_sites": 50,
+    "heritage_1hop_films": 74,
+    "heritage_2hop_songs": 284,
+    "heritage_2hop_people": 689,
+    "heritage_3hop_co_places": 340,
+    "songs_with_direct_filming_evidence": 49,
+    "songs_in_films_with_filming_locs": 6350
+  },
+  "geospatial": {
+    "geocoded_places": 7389,
+    "filming_places_within_5km_heritage": 70,
+    "filming_places_within_25km_heritage": 125,
+    "median_heritage_distance_km": 69.43
+  },
+  "real_vs_fake": {
+    "accepted_location_claims": 15460,
+    "quarantined_review_only_claims": 5365,
+    "song_candidates_reviewed": 437,
+    "song_candidates_verified": 52,
+    "song_candidate_precision_pct": 11.9,
+    "films_with_both_filming_and_narrative_country": 1042,
+    "country_exact_match": 554,
+    "country_partial_overlap": 398,
+    "country_complete_divergence": 90
+  },
+  "temporal_and_provenance": {
+    "decades": [
+      {
+        "decade": "1970s",
+        "total": 160,
+        "india": 118,
+        "international": 42,
+        "intl_pct": 26.25
+      },
+      {
+        "decade": "1980s",
+        "total": 178,
+        "india": 148,
+        "international": 30,
+        "intl_pct": 16.853932584269664
+      },
+      {
+        "decade": "1990s",
+        "total": 914,
+        "india": 796,
+        "international": 118,
+        "intl_pct": 12.910284463894968
+      },
+      {
+        "decade": "2000s",
+        "total": 1382,
+        "india": 835,
+        "international": 547,
+        "intl_pct": 39.58031837916064
+      },
+      {
+        "decade": "2010s",
+        "total": 2453,
+        "india": 1606,
+        "international": 847,
+        "intl_pct": 34.52914798206278
+      },
+      {
+        "decade": "2020s",
+        "total": 1278,
+        "india": 983,
+        "international": 295,
+        "intl_pct": 23.082942097026603
+      }
+    ]
+  }
+}

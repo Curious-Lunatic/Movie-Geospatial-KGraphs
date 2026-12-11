@@ -1,0 +1,25 @@
+metric,count
+"Accepted
+Locs",15460
+"Review-Only
+Locs",5365
+"Song Rows
+Flagged",2659
+"Year
+Conflicts",424
+"Unresolved
+Song-Film",335
+"Song: Rejected
+(Generic/False)",294
+"Song: Rejected /
+Duplicate",72
+"Song: Needs
+Review",19
+"Song: Verified
+(Supported)",52
+"Country: Exact Country
+Match",554
+"Country: Partial Country
+Overlap",398
+"Country: Complete
+Divergence",90
