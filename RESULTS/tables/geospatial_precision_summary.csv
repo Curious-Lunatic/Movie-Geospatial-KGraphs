@@ -1,0 +1,6 @@
+location_precision,description,places_count,share_pct
+site_reference,Named Site / Landmark Reference,6941,80.68
+unknown_reference,Unresolved / Missing Granularity,1349,15.68
+locality_reference,City / Town / Locality Reference,183,2.13
+country_reference,Country-Level Reference,92,1.07
+region_reference,State / Province / Region Reference,38,0.44

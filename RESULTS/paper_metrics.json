@@ -1,14 +1,34 @@
 {
   "overview": {
+    "total_catalogued_entities": 125223,
+    "total_sourced_claims": 244989,
+    "distinct_relationships": 236672,
+    "films_total": 9510,
+    "films_with_filming_locations": 1720,
+    "films_with_filming_pct": 18.09,
+    "films_with_narrative_locations": 1609,
+    "films_with_narrative_pct": 16.92,
     "yearly_peak_year": 2023,
     "yearly_peak_films": 418
   },
   "topology": {
-    "graph_nodes": 117128,
-    "graph_unique_edges": 233248,
+    "total_catalogued_entities": 125223,
+    "active_connected_nodes": 117128,
+    "isolated_unlinked_entities": 8095,
+    "unique_undirected_edges": 233248,
+    "graph_density": 3.4e-05,
+    "connected_components": 564,
+    "largest_connected_component_nodes": 111873,
+    "largest_connected_component_pct": 95.51,
     "mean_degree": 3.983,
-    "median_degree": 2.0,
-    "max_degree": 3805
+    "std_degree": 17.398,
+    "degree_p25": 2.0,
+    "degree_median": 2.0,
+    "degree_p75": 2.0,
+    "degree_p95": 14.0,
+    "degree_p99": 39.0,
+    "max_degree": 3805,
+    "power_law_exponent_gamma": 1.76
   },
   "multihop": {
     "heritage_linked_sites": 50,
@@ -17,13 +37,22 @@
     "heritage_2hop_people": 689,
     "heritage_3hop_co_places": 340,
     "songs_with_direct_filming_evidence": 49,
-    "songs_in_films_with_filming_locs": 6350
+    "songs_in_films_with_filming_locs": 6350,
+    "song_inheritance_risk_pct": 0.77
   },
   "geospatial": {
+    "total_places": 8603,
     "geocoded_places": 7389,
+    "geocoded_places_pct": 85.89,
+    "geocoded_filming_places": 412,
+    "filming_claims_total": 8137,
+    "filming_claims_geocoded_pct": 81.39,
+    "narrative_claims_total": 7269,
+    "narrative_claims_geocoded_pct": 95.1,
     "filming_places_within_5km_heritage": 70,
     "filming_places_within_25km_heritage": 125,
-    "median_heritage_distance_km": 69.43
+    "median_heritage_distance_km": 69.43,
+    "mean_heritage_distance_km": 111.03
   },
   "real_vs_fake": {
     "accepted_location_claims": 15460,
@@ -33,52 +62,61 @@
     "song_candidate_precision_pct": 11.9,
     "films_with_both_filming_and_narrative_country": 1042,
     "country_exact_match": 554,
+    "country_exact_match_pct": 53.17,
     "country_partial_overlap": 398,
-    "country_complete_divergence": 90
+    "country_partial_overlap_pct": 38.2,
+    "country_complete_divergence": 90,
+    "country_complete_divergence_pct": 8.64
   },
   "temporal_and_provenance": {
     "decades": [
       {
         "decade": "1970s",
-        "total": 160,
-        "india": 118,
-        "international": 42,
-        "intl_pct": 26.25
+        "total_claims": 160,
+        "india_claims": 118,
+        "international_claims": 42,
+        "india_pct": 73.75,
+        "international_pct": 26.25
       },
       {
         "decade": "1980s",
-        "total": 178,
-        "india": 148,
-        "international": 30,
-        "intl_pct": 16.853932584269664
+        "total_claims": 178,
+        "india_claims": 148,
+        "international_claims": 30,
+        "india_pct": 83.15,
+        "international_pct": 16.85
       },
       {
         "decade": "1990s",
-        "total": 914,
-        "india": 796,
-        "international": 118,
-        "intl_pct": 12.910284463894968
+        "total_claims": 914,
+        "india_claims": 796,
+        "international_claims": 118,
+        "india_pct": 87.09,
+        "international_pct": 12.91
       },
       {
         "decade": "2000s",
-        "total": 1382,
-        "india": 835,
-        "international": 547,
-        "intl_pct": 39.58031837916064
+        "total_claims": 1382,
+        "india_claims": 835,
+        "international_claims": 547,
+        "india_pct": 60.42,
+        "international_pct": 39.58
       },
       {
         "decade": "2010s",
-        "total": 2453,
-        "india": 1606,
-        "international": 847,
-        "intl_pct": 34.52914798206278
+        "total_claims": 2453,
+        "india_claims": 1606,
+        "international_claims": 847,
+        "india_pct": 65.47,
+        "international_pct": 34.53
       },
       {
         "decade": "2020s",
-        "total": 1278,
-        "india": 983,
-        "international": 295,
-        "intl_pct": 23.082942097026603
+        "total_claims": 1278,
+        "india_claims": 983,
+        "international_claims": 295,
+        "india_pct": 76.92,
+        "international_pct": 23.08
       }
     ]
   }

@@ -1,25 +1,13 @@
-metric,count
-"Accepted
-Locs",15460
-"Review-Only
-Locs",5365
-"Song Rows
-Flagged",2659
-"Year
-Conflicts",424
-"Unresolved
-Song-Film",335
-"Song: Rejected
-(Generic/False)",294
-"Song: Rejected /
-Duplicate",72
-"Song: Needs
-Review",19
-"Song: Verified
-(Supported)",52
-"Country: Exact Country
-Match",554
-"Country: Partial Country
-Overlap",398
-"Country: Complete
-Divergence",90
+group,metric,count,share_pct
+Graph Quality Gate,"Accepted Geospatial Claims (filming, narrative, song_filming)",15460,74.24
+Graph Quality Gate,Quarantined Review-Only Location Claims,5365,25.76
+Graph Quality Gate,Flagged Song Rows Needing Review,2659,
+Graph Quality Gate,Release-Year Disagreements,424,
+Graph Quality Gate,Unresolved Song-Film Links,335,
+437-Row Song Audit,Rejected (Generic / Ambiguous / Non-Location),294,67.28
+437-Row Song Audit,Rejected or Duplicate / Unrelated Token,72,16.48
+437-Row Song Audit,Held for Further Review,19,4.35
+437-Row Song Audit,Verified (Source-Supported),52,11.9
+Filming vs Narrative Country,Exact Country Match,554,53.17
+Filming vs Narrative Country,Partial Country Overlap,398,38.2
+Filming vs Narrative Country,Complete Country Divergence,90,8.64

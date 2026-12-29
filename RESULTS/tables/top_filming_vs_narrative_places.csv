@@ -1,13 +1,13 @@
-place,filming,narrative
-Mumbai,1205,1676
-Delhi,495,543
-India,137,633
-Ooty,758,0
-London,333,210
-Rajasthan,249,258
-Uttar Pradesh,67,257
-Goa,132,169
-Lucknow,130,109
-Kolkata,73,161
-Himachal Pradesh,74,120
-Jammu and Kashmir,57,117
+place,filming_claims,narrative_claims,total_claims
+Mumbai,1205,1676,2881
+Delhi,495,543,1038
+India,137,633,770
+Ooty,758,0,758
+London,333,210,543
+Rajasthan,249,258,507
+Uttar Pradesh,67,257,324
+Goa,132,169,301
+Lucknow,130,109,239
+Kolkata,73,161,234
+Himachal Pradesh,74,120,194
+Jammu and Kashmir,57,117,174

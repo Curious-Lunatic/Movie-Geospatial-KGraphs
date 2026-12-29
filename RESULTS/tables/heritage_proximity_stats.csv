@@ -1,7 +1,7 @@
-distance_band,filming_places
-< 1 km,39
-1–5 km,31
-5–25 km,55
-25–100 km,120
-100–500 km,162
-> 500 km,5
+distance_band,filming_places,share_pct
+< 1 km,39,9.47
+1–5 km,31,7.52
+5–25 km,55,13.35
+25–100 km,120,29.13
+100–500 km,162,39.32
+> 500 km,5,1.21

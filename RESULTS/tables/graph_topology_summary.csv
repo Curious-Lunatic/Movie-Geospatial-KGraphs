@@ -1,0 +1,18 @@
+metric,value
+Total Catalogued Entities,125223.0
+Active Connected Nodes,117128.0
+Isolated Unlinked Entities,8095.0
+Unique Undirected Edges,233248.0
+Graph Density,3.4e-05
+Connected Components,564.0
+Largest Connected Component Nodes,111873.0
+Largest Connected Component Pct,95.51
+Mean Degree,3.983
+Std Degree,17.398
+Degree P25,2.0
+Degree Median,2.0
+Degree P75,2.0
+Degree P95,14.0
+Degree P99,39.0
+Max Degree,3805.0
+Power Law Exponent Gamma,1.76

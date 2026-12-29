@@ -1,13 +1,13 @@
-person_id,distinct_places,distinct_films,name
-person:tmdb:35742,305,61,Shah Rukh Khan
-person:tmdb:35070,211,79,Akshay Kumar
-person:tmdb:42802,199,63,Salman Khan
-person:tmdb:81869,194,34,Katrina Kaif
-person:tmdb:6217,190,98,Anupam Kher
-person:tmdb:78749,174,26,Hrithik Roshan
-person:tmdb:37233,163,48,Kareena Kapoor Khan
-person:tmdb:35780,156,73,Amitabh Bachchan
-person:tmdb:35793,152,43,Abhishek Bachchan
-person:tmdb:35747,146,45,Saif Ali Khan
-person:tmdb:53975,145,26,Deepika Padukone
-person:tmdb:72118,144,46,Anil Kapoor
+name,distinct_places,distinct_films,places_per_film,person_id
+Shah Rukh Khan,305,61,5.0,person:tmdb:35742
+Akshay Kumar,211,79,2.67,person:tmdb:35070
+Salman Khan,199,63,3.16,person:tmdb:42802
+Katrina Kaif,194,34,5.71,person:tmdb:81869
+Anupam Kher,190,98,1.94,person:tmdb:6217
+Hrithik Roshan,174,26,6.69,person:tmdb:78749
+Kareena Kapoor Khan,163,48,3.4,person:tmdb:37233
+Amitabh Bachchan,156,73,2.14,person:tmdb:35780
+Abhishek Bachchan,152,43,3.53,person:tmdb:35793
+Saif Ali Khan,146,45,3.24,person:tmdb:35747
+Deepika Padukone,145,26,5.58,person:tmdb:53975
+Anil Kapoor,144,46,3.13,person:tmdb:72118

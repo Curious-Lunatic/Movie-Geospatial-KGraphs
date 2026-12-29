@@ -1,15 +1,19 @@
-category,count
-Entities: Characters,44416
-Entities: People,42606
-Entities: Songs,20069
-Entities: Films,9510
-Entities: Places,8603
-Edges: cast_member,57969
-Edges: portrays,44416
-Edges: performed_by,31556
-Edges: in_film,20677
-Edges: genre,12316
-Edges: filming,8137
-Edges: director,7538
-Edges: narrative,7269
-Edges: song_filming,54
+kind,label,ontology_term,count,share_within_kind_pct
+Entity,Characters (Film-Scoped Roles),gwm:Character,44416,35.47
+Entity,"People (Cast, Directors, Music)",gwm:Person,42606,34.02
+Entity,Songs,gwm:Song,20069,16.03
+Entity,Films (1970–2025),gwm:Film,9510,7.59
+Entity,Places & Heritage Sites,gwm:Place,8603,6.87
+Entity,Genres,gwm:Genre,19,0.02
+Edge,Cast Membership,gwm:castMember,57969,23.66
+Edge,Character Portrayal,gwm:portrays,44416,18.13
+Edge,Character-in-Film,gwm:characterInFilm,44416,18.13
+Edge,Song Performer,gwm:performedBy,31556,12.88
+Edge,Song-in-Film,gwm:inFilm,20677,8.44
+Edge,Film Genre,gwm:hasGenre,12316,5.03
+Edge,Film Filming Location,gwm:filmedAt,8137,3.32
+Edge,Film Director,gwm:directedBy,7538,3.08
+Edge,Film Narrative Setting,gwm:setIn,7269,2.97
+Edge,Song Lyricist,gwm:lyricsBy,6336,2.59
+Edge,Song Composer,gwm:composedBy,4305,1.76
+Edge,Song Filming Location,gwm:songFilmedAt,54,0.02
