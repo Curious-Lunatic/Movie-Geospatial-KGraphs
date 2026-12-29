@@ -1,0 +1,11 @@
+﻿group,metric,population,total,unique_sampled,mean_pct,min_pct,max_pct,sd_pp
+Films,source_trace,9167,9167,3286,100.0,100.0,100.0,0.0
+Films,same_title_year,9167,7568,3286,82.025,76.5,86.0,2.76
+Films,year_disagreement,9167,420,3286,5.175,2.0,8.5,1.5328
+Films,shared_id_path,9167,8906,3286,97.2,94.5,99.0,1.3611
+Films,director_comparable,9167,4764,3286,52.95,43.0,61.0,4.3222
+Films,director_overlap,9167,4194,3286,47.1,39.5,55.5,4.2938
+Locations,source_trace,15406,15137,3602,98.3,97.5,100.0,0.8176
+Locations,label_agrees,15406,15106,3602,98.15,97.0,99.5,0.8599
+Locations,has_url,15406,14010,3602,91.125,87.5,93.5,1.7982
+Locations,source_reconciled,15406,15406,3602,100.0,100.0,100.0,0.0
