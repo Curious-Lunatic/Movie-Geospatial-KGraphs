@@ -1,0 +1,208 @@
+{
+  "total_european_filmed_films": 280,
+  "total_european_filming_claims": 468,
+  "total_european_places": 115,
+  "films_up_to_2018": 202,
+  "films_2019_to_2025": 78,
+  "regions": [
+    {
+      "region": "British Isles",
+      "films": 146,
+      "share_pct": 52.1
+    },
+    {
+      "region": "Western Europe",
+      "films": 81,
+      "share_pct": 28.9
+    },
+    {
+      "region": "Southern Europe",
+      "films": 40,
+      "share_pct": 14.3
+    },
+    {
+      "region": "Eastern Europe",
+      "films": 51,
+      "share_pct": 18.2
+    },
+    {
+      "region": "Northern Europe",
+      "films": 13,
+      "share_pct": 4.6
+    }
+  ],
+  "countries": [
+    {
+      "country": "United Kingdom",
+      "films": 144,
+      "share_pct": 51.4
+    },
+    {
+      "country": "Switzerland",
+      "films": 48,
+      "share_pct": 17.1
+    },
+    {
+      "country": "France",
+      "films": 26,
+      "share_pct": 9.3
+    },
+    {
+      "country": "Russia",
+      "films": 16,
+      "share_pct": 5.7
+    },
+    {
+      "country": "Italy",
+      "films": 14,
+      "share_pct": 5.0
+    },
+    {
+      "country": "Austria",
+      "films": 9,
+      "share_pct": 3.2
+    },
+    {
+      "country": "Czech Republic",
+      "films": 9,
+      "share_pct": 3.2
+    },
+    {
+      "country": "Hungary",
+      "films": 9,
+      "share_pct": 3.2
+    },
+    {
+      "country": "Germany",
+      "films": 8,
+      "share_pct": 2.9
+    },
+    {
+      "country": "Greece",
+      "films": 8,
+      "share_pct": 2.9
+    },
+    {
+      "country": "Spain",
+      "films": 8,
+      "share_pct": 2.9
+    },
+    {
+      "country": "Netherlands",
+      "films": 7,
+      "share_pct": 2.5
+    },
+    {
+      "country": "Poland",
+      "films": 7,
+      "share_pct": 2.5
+    },
+    {
+      "country": "Finland",
+      "films": 4,
+      "share_pct": 1.4
+    },
+    {
+      "country": "Portugal",
+      "films": 4,
+      "share_pct": 1.4
+    },
+    {
+      "country": "Romania",
+      "films": 4,
+      "share_pct": 1.4
+    },
+    {
+      "country": "Ireland",
+      "films": 3,
+      "share_pct": 1.1
+    },
+    {
+      "country": "Iceland",
+      "films": 2,
+      "share_pct": 0.7
+    },
+    {
+      "country": "Norway",
+      "films": 0,
+      "share_pct": 0.0
+    }
+  ],
+  "top_places": [
+    {
+      "object_id": "Q84",
+      "place_name": "London",
+      "films": 110
+    },
+    {
+      "object_id": "Q39",
+      "place_name": "Switzerland",
+      "films": 47
+    },
+    {
+      "object_id": "Q21",
+      "place_name": "England",
+      "films": 20
+    },
+    {
+      "object_id": "Q90",
+      "place_name": "Paris",
+      "films": 16
+    },
+    {
+      "object_id": "Q159",
+      "place_name": "Russia",
+      "films": 13
+    },
+    {
+      "object_id": "Q40",
+      "place_name": "Austria",
+      "films": 9
+    },
+    {
+      "object_id": "Q4093",
+      "place_name": "Glasgow",
+      "films": 9
+    },
+    {
+      "object_id": "Q41",
+      "place_name": "Greece",
+      "films": 8
+    },
+    {
+      "object_id": "Q22",
+      "place_name": "Scotland",
+      "films": 8
+    },
+    {
+      "object_id": "Q145",
+      "place_name": "United Kingdom",
+      "films": 8
+    },
+    {
+      "object_id": "Q727",
+      "place_name": "Amsterdam",
+      "films": 7
+    },
+    {
+      "object_id": "Q213",
+      "place_name": "Czech Republic",
+      "films": 7
+    },
+    {
+      "object_id": "Q142",
+      "place_name": "France",
+      "films": 7
+    },
+    {
+      "object_id": "Q183",
+      "place_name": "Germany",
+      "films": 7
+    },
+    {
+      "object_id": "Q38",
+      "place_name": "Italy",
+      "films": 7
+    }
+  ]
+}

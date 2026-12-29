@@ -1,0 +1,116 @@
+object_id,place_name,films
+Q84,London,110
+Q39,Switzerland,47
+Q21,England,20
+Q90,Paris,16
+Q159,Russia,13
+Q40,Austria,9
+Q4093,Glasgow,9
+Q41,Greece,8
+Q22,Scotland,8
+Q145,United Kingdom,8
+Q727,Amsterdam,7
+Q213,Czech Republic,7
+Q142,France,7
+Q183,Germany,7
+Q38,Italy,7
+Q1781,Budapest,6
+Q36,Poland,6
+Q1085,Prague,6
+Q29,Spain,6
+Q23436,Edinburgh,5
+Q233,Malta,5
+Q649,Moscow,5
+Q641,Venice,5
+Q219,Bulgaria,4
+Q218,Romania,4
+Q403,Serbia,4
+Q163,Yorkshire,4
+Q72,Zurich,4
+Q64,Berlin,3
+Q23099,Greater Manchester,3
+Q28,Hungary,3
+Q597,Lisbon,3
+Q45,Portugal,3
+Q220,Rome,3
+Q5428,Siberia,3
+Q34,Sweden,3
+Q1447,Apulia,2
+Q1492,Barcelona,2
+Q23229,Buckinghamshire,2
+Q1438,Campania,2
+Q10690,Cardiff,2
+Q224,Croatia,2
+Q1761,Dublin (city),2
+Q33,Finland,2
+Q1757,Helsinki,2
+Q189,Iceland,2
+Q15523,Lake Como,2
+Q24826,Liverpool,2
+Q656,Saint Petersburg,2
+Q212,Ukraine,2
+Q1741,Vienna,2
+Q25,Wales,2
+Q270,Warsaw,2
+Q27,the Republic of Ireland,2
+Q202174,Argyll and Bute,1
+Q3934,Asturias,1
+Q1524,Athens,1
+Q23143,Bedfordshire,1
+Q184,Belarus,1
+Q31,Belgium,1
+Q3711,Belgrade,1
+Q244095,Bellagio,1
+Q244131,Blevio,1
+Q22905,Bradford,1
+Q12994,Bruges,1
+Q240,Brussels,1
+Q3249,Calvados (department),1
+Q29303,Canterbury,1
+Q1748,Copenhagen,1
+Q14112,Corsica,1
+Q173500,County Dublin,1
+Q35,Denmark,1
+Q23156,Devon,1
+Q207257,East Lothian,1
+Q191,Estonia,1
+Q2044,Florence,1
+Q1794,Frankfurt,1
+Q23204,Hampshire,1
+Q1199,Hesse,1
+Q208279,Highland (council area),1
+Q22890,Ireland,1
+Q23298,Kent,1
+Q211,Latvia,1
+Q39121,Leeds,1
+Q1210,Lombardy,1
+Q2807,Madrid,1
+Q8828,Mallorca,1
+Q47403,Moltrasio,1
+Q1759,Murmansk Oblast,1
+Q2634,Naples,1
+Q23109,Norfolk,1
+Q15878,Normandy,1
+Q23086,North Yorkshire,1
+Q26,Northern Ireland,1
+Q34217,Oxford,1
+Q23169,Oxfordshire,1
+heritage:395,"Piazza del Duomo, Pisa",1
+Q129296,Santorini,1
+Q1462,Sardinia,1
+Q214,Slovakia,1
+Q23095,South Yorkshire,1
+Q217838,Stirling (council area),1
+Q1754,Stockholm,1
+Q1273,Tuscany,1
+Q23080,Tyne and Wear,1
+Q8818,Valencia,1
+Q1243,Veneto,1
+Q2028,Verona,1
+Q191135,Vila Nova de Gaia,1
+Q23083,West Yorkshire,1
+Q42462,York,1
+Q898629,place des Vosges,1
+Q3450617,rue de Béarn,1
+Q80967,the Outer Hebrides,1
+Q71080,the Province of Salamanca,1
